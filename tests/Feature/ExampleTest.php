@@ -95,6 +95,44 @@ class ExampleTest extends TestCase
         $this->get(route('campaigns.show', $campaign))->assertOk()->assertSee('Kampanye Kebutuhan Panti');
     }
 
+    public function test_donor_receipt_reflects_the_current_donation_status(): void
+    {
+        $donor = User::factory()->create();
+        $panti = $this->createVerifiedPanti();
+        $campaign = $this->createActiveCampaign($panti);
+        $donation = Donasi::create([
+            'user_id' => $donor->id,
+            'kampanye_id' => $campaign->id,
+            'kode_transaksi' => 'TRX-RECEIPT-0001',
+            'nominal' => 50000,
+            'metode' => 'QRIS',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($donor)
+            ->get(route('donatur.donations.receipt', $donation))
+            ->assertOk()
+            ->assertSee('DONASI TERCATAT')
+            ->assertSee('Menunggu verifikasi')
+            ->assertSee('sedang menunggu verifikasi');
+
+        $donation->update(['status' => 'verified', 'verified_at' => now()]);
+
+        $this->get(route('donatur.donations.receipt', $donation))
+            ->assertOk()
+            ->assertSee('PEMBAYARAN TERVERIFIKASI')
+            ->assertSee('Berhasil')
+            ->assertSee('Tanggal verifikasi');
+
+        $donation->update(['status' => 'rejected', 'catatan_admin' => 'Bukti tidak terbaca']);
+
+        $this->get(route('donatur.donations.receipt', $donation))
+            ->assertOk()
+            ->assertSee('DONASI DITOLAK')
+            ->assertSee('Ditolak')
+            ->assertSee('Bukti tidak terbaca');
+    }
+
     public function test_non_donors_cannot_create_donations(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
