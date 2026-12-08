@@ -6,7 +6,9 @@ use App\Models\Kampanye;
 use App\Models\Kebutuhan;
 use App\Models\Kegiatan;
 use App\Models\Pengeluaran;
+use App\Services\GoodsDonationStore;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PantiPortalController extends Controller
 {
@@ -15,6 +17,26 @@ class PantiPortalController extends Controller
         $panti = $request->user()->panti()->with(['needs', 'campaigns', 'expenses'])->firstOrFail();
 
         return view('panti.dashboard', compact('panti'));
+    }
+
+    public function goodsDonations(Request $request, GoodsDonationStore $donations)
+    {
+        $panti = $request->user()->panti()->firstOrFail();
+        $items = $donations->forPanti($panti->id);
+        usort($items, fn (array $first, array $second) => strcmp($second['created_at'], $first['created_at']));
+
+        return view('panti.goods-donations', compact('items'));
+    }
+
+    public function verifyGoodsDonation(Request $request, string $donation, GoodsDonationStore $donations)
+    {
+        $panti = $request->user()->panti()->firstOrFail();
+
+        if (! $donations->verifyReceived($panti->id, $donation, $request->user()->id)) {
+            return back()->with('error', 'Pengajuan tidak ditemukan atau sudah diverifikasi.');
+        }
+
+        return back()->with('success', 'Penerimaan barang berhasil diverifikasi.');
     }
 
     public function items(Request $request, string $type)
@@ -86,8 +108,18 @@ class PantiPortalController extends Controller
                 'tanggal_mulai'   => 'required|date',
                 'tanggal_selesai' => 'required|date|after_or_equal:tanggal_mulai',
                 'status'          => 'required|in:draft,aktif',
+                'foto'            => 'nullable|image|max:5120',
             ]);
-            $this->simpan($panti->campaigns(), $data, $id);
+            unset($data['foto']);
+            $campaign = $id ? $panti->campaigns()->findOrFail($id) : $panti->campaigns()->make();
+            $campaign->fill($data)->save();
+
+            if ($request->hasFile('foto')) {
+                $disk = Storage::disk('public');
+                $directory = 'kampanye/' . $campaign->id;
+                $disk->deleteDirectory($directory);
+                $request->file('foto')->storeAs($directory, 'cover.' . $request->file('foto')->extension(), 'public');
+            }
 
         } else {
             $data = $request->validate([
@@ -157,6 +189,10 @@ class PantiPortalController extends Controller
         }
 
         $item->delete();
+
+        if ($type === 'kampanye') {
+            Storage::disk('public')->deleteDirectory('kampanye/' . $item->id);
+        }
 
         return back()->with('success', 'Data berhasil dihapus.');
     }

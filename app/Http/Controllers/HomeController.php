@@ -7,6 +7,8 @@ use App\Models\Kampanye;
 use App\Models\Kegiatan;
 use App\Models\Panti;
 use App\Models\User;
+use App\Services\GoodsDonationStore;
+use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
@@ -66,9 +68,43 @@ class HomeController extends Controller
             abort(404);
         }
 
-        $panti->load(['needs', 'activities', 'campaigns']);
+        $panti->load([
+            'needs' => fn ($query) => $query->where('status', 'dibutuhkan'),
+            'activities' => fn ($query) => $query->latest('tanggal'),
+            'campaigns' => fn ($query) => $query->where('status', 'aktif'),
+        ]);
 
         return view('public.panti-show', compact('panti'));
+    }
+
+    public function donateGoods(Request $request, Panti $panti, GoodsDonationStore $donations)
+    {
+        if ($panti->status_verifikasi !== 'verified') {
+            abort(404);
+        }
+
+        $needId = $request->validate([
+            'kebutuhan_id' => 'required|integer',
+        ])['kebutuhan_id'];
+        $need = $panti->needs()->where('status', 'dibutuhkan')->findOrFail($needId);
+        $data = $request->validate([
+            'nama' => 'required|string|max:150',
+            'telepon' => 'required|string|max:30',
+            'jumlah' => 'required|integer|min:1|max:' . $need->jumlah,
+            'pesan' => 'nullable|string|max:1000',
+        ]);
+
+        $donations->create([
+            'panti_id' => $panti->id,
+            'kebutuhan_id' => $need->id,
+            'nama_kebutuhan' => $need->nama_barang,
+            'jumlah' => (int) $data['jumlah'],
+            'donatur' => $data['nama'],
+            'telepon' => $data['telepon'],
+            'pesan' => $data['pesan'] ?? null,
+        ]);
+
+        return back()->with('success', 'Pengajuan donasi barang berhasil dicatat. Pengelola panti akan memverifikasi setelah barang diterima.');
     }
 
     public function campaignIndex()

@@ -65,7 +65,6 @@
 @php($progress = $campaign->target_dana > 0 ? min(100, round($raised / $campaign->target_dana * 100)) : 0)
 @php($donorCount = $campaign->donasi()->where('status','verified')->count())
 @php($remaining = max(0, $campaign->target_dana - $raised))
-@php($selectedAmount = (int) old('nominal', 100000))
 <section class="donation-section">
     <div class="container">
         <div class="donation-section-header">
@@ -81,7 +80,7 @@
                 </div>
                 <p style="font-size:13px;color:var(--muted);margin:4px 0 8px">Target Rp {{ number_format($campaign->target_dana, 0, ',', '.') }}</p>
                 <div class="progress-bar" style="margin-bottom:8px"><div class="progress-bar-fill" style="width:{{ $progress }}%"></div></div>
-                <p style="font-size:12px;color:var(--green-deep);font-weight:700;margin:0 0 12px;text-align:right">{{ $progress }}%</p>
+                <p style="font-size:12px;color:var(--green-deep);font-weight:700;margin:0 0 12px;text-align:center">{{ $progress }}%</p>
                 <div class="donation-donors">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     <span><strong>{{ $donorCount }} Donatur</strong> telah ikut membantu</span>
@@ -92,68 +91,6 @@
                     <p>Dukungan kamu berarti bagi keseharian dan masa depan {{ $panti->jumlah_anak }} anak di {{ $panti->nama }}.</p>
                 </div>
                 @endif
-            </div>
-            <div>
-                <div class="donation-nominal-label">Pilih nominal donasi</div>
-                @auth
-                    @if(auth()->user()->role === 'donatur')
-                    <form action="{{ route('donatur.donate.store', $campaign) }}" method="POST" id="donate-form">
-                        @csrf
-                        <div class="amount-grid">
-                            <button type="button" class="amount-btn {{ $selectedAmount === 25000 ? 'active' : '' }}" data-amount="25000" aria-pressed="{{ $selectedAmount === 25000 ? 'true' : 'false' }}">Rp25.000</button>
-                            <button type="button" class="amount-btn {{ $selectedAmount === 50000 ? 'active' : '' }}" data-amount="50000" aria-pressed="{{ $selectedAmount === 50000 ? 'true' : 'false' }}">Rp50.000</button>
-                            <button type="button" class="amount-btn {{ $selectedAmount === 100000 ? 'active' : '' }}" data-amount="100000" aria-pressed="{{ $selectedAmount === 100000 ? 'true' : 'false' }}">Rp100.000</button>
-                            <button type="button" class="amount-btn {{ $selectedAmount === 250000 ? 'active' : '' }}" data-amount="250000" aria-pressed="{{ $selectedAmount === 250000 ? 'true' : 'false' }}">Rp250.000</button>
-                        </div>
-                        <div class="amount-custom-wrap">
-                            <span class="amount-custom-prefix">Rp</span>
-                            <input type="number" name="nominal" id="nominal-input" value="{{ old('nominal', 100000) }}" placeholder="Nominal lainnya" min="1000" step="1" inputmode="numeric" aria-describedby="@error('nominal') panti-donate-nominal-error @enderror" required>
-                        </div>
-                        @error('nominal')
-                            <small class="field-error" id="panti-donate-nominal-error">{{ $message }}</small>
-                        @enderror
-                        <div class="auth-form-group" style="margin-top:8px">
-                            <label for="panti-donate-method" style="font-size:11px;font-weight:700;color:var(--teal)">Metode Pembayaran</label>
-                            <select id="panti-donate-method" name="metode" aria-describedby="@error('metode') panti-donate-method-error @enderror" required>
-                                <option value="">Pilih metode...</option>
-                                <option value="Transfer BCA" @selected(old('metode') === 'Transfer BCA')>Transfer BCA</option>
-                                <option value="Transfer Mandiri" @selected(old('metode') === 'Transfer Mandiri')>Transfer Mandiri</option>
-                                <option value="QRIS" @selected(old('metode') === 'QRIS')>QRIS</option>
-                                <option value="GoPay" @selected(old('metode') === 'GoPay')>GoPay</option>
-                            </select>
-                        </div>
-                        @error('metode')
-                            <small class="field-error" id="panti-donate-method-error">{{ $message }}</small>
-                        @enderror
-                        <button class="btn btn-primary btn-wide" type="submit" style="border-radius:12px">
-                            Lanjutkan Donasi
-                        </button>
-                        <div class="donation-note">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                            Donasi kamu akan diverifikasi dan disalurkan kepada panti.
-                        </div>
-                    </form>
-                    @else
-                    <div class="notice-card">
-                        <strong>Donasi tersedia untuk akun donatur.</strong>
-                        <p>Keluar lalu masuk sebagai donatur untuk melanjutkan.</p>
-                    </div>
-                    @endif
-                @else
-                <div class="amount-grid">
-                    <span class="amount-btn">Rp25.000</span>
-                    <span class="amount-btn">Rp50.000</span>
-                    <span class="amount-btn active">Rp100.000</span>
-                    <span class="amount-btn">Rp250.000</span>
-                </div>
-                <a class="btn btn-primary btn-wide" href="{{ route('login') }}" style="border-radius:12px;margin-top:8px">
-                    Masuk untuk Donasi
-                </a>
-                <div class="donation-note" style="margin-top:10px">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                    Donasi kamu akan diverifikasi dan disalurkan kepada panti.
-                </div>
-                @endauth
             </div>
         </div>
     </div>
@@ -182,10 +119,81 @@
 {{-- ─── NEEDS ─── --}}
 @if($panti->needs->isNotEmpty())
 <section class="needs-section">
-    <div class="container">
-        <div class="eyebrow"><span class="eyebrow-line"></span> Kepedulian yang tepat sasaran</div>
-        <h2>Kebutuhan Saat Ini</h2>
-        <p>{{ $panti->needs->count() > 1 ? $panti->needs->count().' kebutuhan utama' : 'Kebutuhan utama' }} yang bisa kita penuhi bersama untuk keseharian anak-anak.</p>
+    <div class="container" id="needs-section">
+        <div class="needs-actions">
+            <button class="btn btn-primary btn-wide" type="button" data-dialog-open="goods-donation-dialog" aria-controls="goods-donation-dialog">
+                Donasi kebutuhan
+            </button>
+        </div>
+        <dialog class="donation-dialog" id="goods-donation-dialog" aria-labelledby="goods-donation-title">
+            <div class="donation-dialog-content">
+                <div class="donation-dialog-header">
+                    <div>
+                        <span class="eyebrow">DONASI BARANG</span>
+                        <h2 id="goods-donation-title">Kebutuhan panti</h2>
+                    </div>
+                    <button class="item-edit-close" type="button" data-dialog-close aria-label="Tutup form donasi kebutuhan">×</button>
+                </div>
+                <div class="goods-stepper" aria-label="Tahapan formulir donasi">
+                    <span class="active" data-goods-progress></span>
+                    <span data-goods-progress></span>
+                    <span data-goods-progress></span>
+                </div>
+                <p class="goods-step-caption" data-goods-caption>Informasi donatur</p>
+                <form method="POST" action="{{ route('needs.donate', $panti) }}" class="need-donation-form" id="goods-donation-form">
+                    @csrf
+                    <section class="goods-form-step" data-goods-step="0">
+                        <label>
+                            Nama lengkap
+                            <input name="nama" value="{{ old('nama') }}" maxlength="150" autocomplete="name" required>
+                        </label>
+                        <label>
+                            Nomor WhatsApp
+                            <input type="tel" name="telepon" value="{{ old('telepon') }}" maxlength="30" autocomplete="tel" required>
+                        </label>
+                        <button class="btn btn-primary btn-wide" type="button" data-goods-next>Lanjut</button>
+                    </section>
+                    <section class="goods-form-step" data-goods-step="1" hidden>
+                        <label>
+                            Pilih kebutuhan
+                            <select name="kebutuhan_id" id="goods-need-select" required>
+                                <option value="">Pilih barang yang ingin didonasikan</option>
+                                @foreach($panti->needs as $need)
+                                    <option value="{{ $need->id }}" data-quantity="{{ $need->jumlah }}" @selected((string) old('kebutuhan_id') === (string) $need->id)>{{ $need->nama_barang }} · {{ $need->jumlah }} unit dibutuhkan</option>
+                                @endforeach
+                            </select>
+                        </label>
+                        <label>
+                            Jumlah barang
+                            <input type="number" name="jumlah" id="goods-quantity" min="1" value="{{ old('jumlah', 1) }}" required>
+                            <small class="goods-field-hint" id="goods-quantity-hint">Pilih kebutuhan untuk melihat jumlah yang diperlukan.</small>
+                        </label>
+                        <label>
+                            Catatan <span class="optional">Opsional</span>
+                            <textarea name="pesan" rows="3" maxlength="1000" placeholder="Tambahkan informasi penyerahan barang">{{ old('pesan') }}</textarea>
+                        </label>
+                        <div class="goods-form-actions">
+                            <button class="btn btn-outline btn-sm" type="button" data-goods-back>Kembali</button>
+                            <button class="btn btn-primary btn-sm" type="button" data-goods-next>Lanjut</button>
+                        </div>
+                    </section>
+                    <section class="goods-form-step" data-goods-step="2" hidden>
+                        <h3 class="goods-review-title">Periksa pengajuan</h3>
+                        <dl class="goods-review-list">
+                            <div><dt>Nama</dt><dd data-goods-review="nama"></dd></div>
+                            <div><dt>Nomor WhatsApp</dt><dd data-goods-review="telepon"></dd></div>
+                            <div><dt>Kebutuhan</dt><dd data-goods-review="kebutuhan"></dd></div>
+                            <div><dt>Jumlah</dt><dd data-goods-review="jumlah"></dd></div>
+                        </dl>
+                        <p class="goods-review-note">Pengelola panti akan memverifikasi barang setelah diterima.</p>
+                        <div class="goods-form-actions">
+                            <button class="btn btn-outline btn-sm" type="button" data-goods-back>Kembali</button>
+                            <button class="btn btn-primary btn-sm" type="submit">Kirim pengajuan</button>
+                        </div>
+                    </section>
+                </form>
+            </div>
+        </dialog>
         <div class="needs-grid">
             @foreach($panti->needs as $need)
             <div class="need-card">
@@ -219,6 +227,9 @@
                         <div class="timeline-date">{{ optional($activity->tanggal)->format('d M Y') }}</div>
                         <div class="timeline-title">{{ $activity->judul }}</div>
                         <p class="timeline-desc">{{ \Illuminate\Support\Str::limit($activity->deskripsi, 120) }}</p>
+                        @if($activity->foto)
+                            <img class="timeline-photo" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($activity->foto) }}" alt="Foto kegiatan {{ $activity->judul }}" loading="lazy">
+                        @endif
                     </div>
                 </div>
                 @endforeach
@@ -250,18 +261,6 @@
 
 @push('scripts')
 <script>
-function setAmount(amount) {
-    const input = document.getElementById('nominal-input');
-    if (input) {
-        input.value = amount;
-        document.querySelectorAll('.amount-btn[data-amount]').forEach(btn => {
-            const isSelected = Number(btn.dataset.amount) === Number(amount);
-            btn.classList.toggle('active', isSelected);
-            btn.setAttribute('aria-pressed', String(isSelected));
-        });
-    }
-}
-
 document.querySelector('[data-share-title]')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     const shareData = { title: button.dataset.shareTitle, url: window.location.href };
@@ -283,18 +282,67 @@ document.querySelector('[data-share-title]')?.addEventListener('click', async (e
     }
 });
 
-document.querySelectorAll('.amount-btn[data-amount]').forEach((button) => {
-    button.addEventListener('click', () => setAmount(button.dataset.amount));
-});
-
-document.getElementById('nominal-input')?.addEventListener('input', (event) => {
-    const amount = Number(event.currentTarget.value);
-    document.querySelectorAll('.amount-btn[data-amount]').forEach((button) => {
-        const isSelected = Number(button.dataset.amount) === amount;
-        button.classList.toggle('active', isSelected);
-        button.setAttribute('aria-pressed', String(isSelected));
+document.querySelectorAll('[data-dialog-open]').forEach((button) => {
+    button.addEventListener('click', () => {
+        document.getElementById(button.dataset.dialogOpen)?.showModal();
     });
 });
+
+document.querySelectorAll('[data-dialog-close]').forEach((button) => {
+    button.addEventListener('click', () => button.closest('dialog')?.close());
+});
+
+document.querySelectorAll('.donation-dialog').forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+    });
+});
+
+const goodsForm = document.getElementById('goods-donation-form');
+if (goodsForm) {
+    const steps = [...goodsForm.querySelectorAll('[data-goods-step]')];
+    const progress = [...document.querySelectorAll('[data-goods-progress]')];
+    const captions = ['Informasi donatur', 'Pilih barang yang ingin diberikan', 'Konfirmasi pengajuan'];
+    const caption = document.querySelector('[data-goods-caption]');
+    const needSelect = document.getElementById('goods-need-select');
+    const quantity = document.getElementById('goods-quantity');
+    const quantityHint = document.getElementById('goods-quantity-hint');
+    let activeStep = 0;
+
+    const showStep = (step) => {
+        activeStep = step;
+        steps.forEach((panel, index) => { panel.hidden = index !== step; });
+        progress.forEach((bar, index) => bar.classList.toggle('active', index <= step));
+        if (caption) caption.textContent = captions[step];
+
+        if (step === 2) {
+            const selectedNeed = needSelect.selectedOptions[0];
+            goodsForm.querySelector('[data-goods-review="nama"]').textContent = goodsForm.elements.nama.value;
+            goodsForm.querySelector('[data-goods-review="telepon"]').textContent = goodsForm.elements.telepon.value;
+            goodsForm.querySelector('[data-goods-review="kebutuhan"]').textContent = selectedNeed.textContent.trim();
+            goodsForm.querySelector('[data-goods-review="jumlah"]').textContent = quantity.value;
+        }
+    };
+
+    document.querySelector('[data-dialog-open="goods-donation-dialog"]')?.addEventListener('click', () => showStep(0));
+    goodsForm.querySelectorAll('[data-goods-next]').forEach((button) => {
+        button.addEventListener('click', () => {
+            for (const field of steps[activeStep].querySelectorAll('input, select, textarea')) {
+                if (!field.reportValidity()) return;
+            }
+            showStep(Math.min(activeStep + 1, steps.length - 1));
+        });
+    });
+    goodsForm.querySelectorAll('[data-goods-back]').forEach((button) => {
+        button.addEventListener('click', () => showStep(Math.max(activeStep - 1, 0)));
+    });
+    needSelect.addEventListener('change', () => {
+        const remaining = Number(needSelect.selectedOptions[0].dataset.quantity || 0);
+        quantity.max = remaining || '';
+        quantityHint.textContent = remaining ? `${remaining} unit dibutuhkan.` : 'Pilih kebutuhan untuk melihat jumlah yang diperlukan.';
+    });
+    needSelect.dispatchEvent(new Event('change'));
+}
 </script>
 @endpush
 @endsection

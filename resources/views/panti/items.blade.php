@@ -114,6 +114,10 @@
                 Deskripsi <span class="optional">Opsional</span>
                 <textarea name="deskripsi" rows="3" maxlength="5000">{{ $createFormOld ? old('deskripsi') : '' }}</textarea>
             </label>
+            <label>
+                Gambar kampanye <span class="optional">Opsional · maks. 5 MB</span>
+                <input type="file" name="foto" accept="image/*">
+            </label>
         @else
             <label>
                 Kampanye terkait <span class="optional">Opsional</span>
@@ -318,6 +322,13 @@
                                                 <label class="item-edit-field-wide">
                                                     Deskripsi <span class="optional">Opsional</span>
                                                     <textarea name="deskripsi" rows="3" maxlength="5000">{{ $editFormOld ? old('deskripsi', $item->deskripsi) : $item->deskripsi }}</textarea>
+                                                </label>
+                                                <label>
+                                                    Ganti gambar <span class="optional">Opsional · maks. 5 MB</span>
+                                                    @if($item->foto)
+                                                        <span class="optional">Gambar saat ini: <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->foto) }}" target="_blank" rel="noopener">Lihat gambar</a>.</span>
+                                                    @endif
+                                                    <input type="file" name="foto" accept="image/*">
                                                 </label>
                                             @else
                                                 <label>

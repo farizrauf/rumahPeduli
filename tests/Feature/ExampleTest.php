@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Donasi;
+use App\Models\Kegiatan;
 use App\Models\Kampanye;
 use App\Models\Kebutuhan;
 use App\Models\Panti;
 use App\Models\Pengeluaran;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -113,6 +115,7 @@ class ExampleTest extends TestCase
             ->get(route('donatur.donations.receipt', $donation))
             ->assertOk()
             ->assertSee('DONASI TERCATAT')
+            ->assertSee('Unduh JPG')
             ->assertSee('Menunggu verifikasi')
             ->assertSee('sedang menunggu verifikasi');
 
@@ -331,6 +334,111 @@ class ExampleTest extends TestCase
         ])->assertRedirect()->assertSessionHas('success');
 
         $this->assertDatabaseHas('kebutuhan', ['id' => $need->id, 'nama_barang' => 'Buku cerita anak']);
+    }
+
+    public function test_panti_owner_can_upload_a_campaign_image_without_a_database_column(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->create(['role' => 'panti']);
+        $panti = Panti::create([
+            'user_id' => $owner->id,
+            'nama' => 'Panti Pengelola',
+            'alamat' => 'Jl. Sejahtera',
+            'kota' => 'Bandung',
+            'status_verifikasi' => 'verified',
+        ]);
+
+        $this->actingAs($owner)->post(route('panti.items.store', 'kampanye'), [
+            'judul' => 'Kampanye Bergambar',
+            'target_dana' => 1000000,
+            'tanggal_mulai' => now()->toDateString(),
+            'tanggal_selesai' => now()->addMonth()->toDateString(),
+            'status' => 'aktif',
+            'foto' => UploadedFile::fake()->image('kampanye.jpg'),
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $campaign = Kampanye::where('judul', 'Kampanye Bergambar')->firstOrFail();
+        Storage::disk('public')->assertExists($campaign->foto);
+        $this->assertArrayNotHasKey('foto', $campaign->getAttributes());
+    }
+
+    public function test_public_user_can_submit_a_goods_donation_pledge_for_a_need(): void
+    {
+        Storage::fake('local');
+        $panti = $this->createVerifiedPanti();
+        $need = Kebutuhan::create([
+            'panti_id' => $panti->id,
+            'nama_barang' => 'Beras',
+            'kategori' => 'Pangan',
+            'jumlah' => 20,
+            'prioritas' => 'tinggi',
+            'status' => 'dibutuhkan',
+        ]);
+
+        $this->post(route('needs.donate', $panti), [
+            'kebutuhan_id' => $need->id,
+            'nama' => 'Dina Donatur',
+            'telepon' => '08123456789',
+            'jumlah' => 5,
+            'pesan' => 'Bisa diantar besok.',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        Storage::disk('local')->assertExists('donasi-barang.json');
+        $donation = json_decode(Storage::disk('local')->get('donasi-barang.json'), true)[0];
+        $this->assertSame('pending', $donation['status']);
+        $this->assertSame('Beras', $donation['nama_kebutuhan']);
+        $this->assertSame(5, $donation['jumlah']);
+
+        $this->actingAs($panti->user)->get(route('panti.goods-donations'))
+            ->assertOk()->assertSee('Dina Donatur')->assertSee('Menunggu penerimaan');
+        $this->post(route('panti.goods-donations.verify', $donation['id']))
+            ->assertRedirect()->assertSessionHas('success');
+        $this->actingAs($panti->user)->get(route('panti.goods-donations'))
+            ->assertOk()->assertSee('Diterima');
+        $this->assertDatabaseCount('donasi', 0);
+    }
+
+    public function test_public_panti_page_displays_posted_activity_and_campaign_images(): void
+    {
+        Storage::fake('public');
+        $panti = $this->createVerifiedPanti('Panti dengan Kegiatan');
+        $activity = Kegiatan::create([
+            'panti_id' => $panti->id,
+            'judul' => 'Kelas Membaca',
+            'deskripsi' => 'Kegiatan belajar bersama.',
+            'tanggal' => now()->toDateString(),
+            'foto' => 'kegiatan/kelas-membaca.jpg',
+        ]);
+        Storage::disk('public')->put($activity->foto, 'activity image');
+        $need = Kebutuhan::create([
+            'panti_id' => $panti->id,
+            'nama_barang' => 'Beras',
+            'kategori' => 'Pangan',
+            'jumlah' => 20,
+            'prioritas' => 'tinggi',
+            'status' => 'dibutuhkan',
+        ]);
+        $campaign = $this->createActiveCampaign($panti);
+        Storage::disk('public')->put('kampanye/' . $campaign->id . '/cover.jpg', 'campaign image');
+
+        $response = $this->get(route('panti.show', $panti))->assertOk()
+            ->assertSee('Kelas Membaca')
+            ->assertSee('Donasi kebutuhan')
+            ->assertSee('id="goods-donation-dialog"', false)
+            ->assertDontSee('Donasi uang')
+            ->assertDontSee('Donasi barang ini')
+            ->assertSee('goods-stepper', false)
+            ->assertSee('Nomor WhatsApp')
+            ->assertDontSee('name="email"', false)
+            ->assertDontSee('Kepedulian yang tepat sasaran')
+            ->assertDontSee('Kebutuhan Saat Ini')
+            ->assertSee('Foto kegiatan Kelas Membaca')
+            ->assertSee(Storage::disk('public')->url($activity->foto), false);
+
+        $this->get(route('campaigns.index'))->assertOk()
+            ->assertSee(Storage::disk('public')->url($campaign->foto), false);
+        $this->get(route('campaigns.show', $campaign))->assertOk()
+            ->assertSee(Storage::disk('public')->url($campaign->foto), false);
     }
 
     public function test_panti_cannot_delete_a_campaign_that_has_donations(): void

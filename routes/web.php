@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/panti', [HomeController::class, 'pantiIndex'])->name('panti.index');
+Route::post('/panti/{panti}/donasi-barang', [HomeController::class, 'donateGoods'])->name('needs.donate');
 Route::get('/panti/{panti}', [HomeController::class, 'pantiShow'])->name('panti.show');
 Route::get('/kampanye', [HomeController::class, 'campaignIndex'])->name('campaigns.index');
 Route::get('/kampanye/{kampanye}', [HomeController::class, 'campaignShow'])->name('campaigns.show');
@@ -37,6 +38,8 @@ Route::middleware(['auth', 'role:donatur'])->prefix('donatur')->name('donatur.')
 
 Route::middleware(['auth', 'role:panti'])->prefix('pengelola')->name('panti.')->group(function () {
     Route::get('/dashboard', [PantiPortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/donasi-barang', [PantiPortalController::class, 'goodsDonations'])->name('goods-donations');
+    Route::post('/donasi-barang/{donation}/verifikasi', [PantiPortalController::class, 'verifyGoodsDonation'])->name('goods-donations.verify');
     Route::put('/profil', [PantiPortalController::class, 'updateProfile'])->name('profile.update');
     Route::get('/{type}', [PantiPortalController::class, 'items'])->name('items');
     Route::post('/{type}', [PantiPortalController::class, 'storeItem'])->name('items.store');

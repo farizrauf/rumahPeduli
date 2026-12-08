@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Kampanye extends Model
 {
@@ -42,6 +43,17 @@ class Kampanye extends Model
     public function verifiedDonations(): HasMany
     {
         return $this->donasi()->where('status', 'verified');
+    }
+
+    public function getFotoAttribute(): ?string
+    {
+        foreach (Storage::disk('public')->files('kampanye/' . $this->getKey()) as $file) {
+            if (str_starts_with(basename($file), 'cover.')) {
+                return $file;
+            }
+        }
+
+        return null;
     }
 
     // ─── Accessor ────────────────────────────────────────────────

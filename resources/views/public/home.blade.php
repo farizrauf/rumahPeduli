@@ -142,7 +142,7 @@
             @php($sisa = max(0, ($campaign->tanggal_selesai ? now()->diffInDays($campaign->tanggal_selesai, false) : 30)))
             <article class="campaign-card">
                 <a class="campaign-card-image" href="{{ route('campaigns.show', $campaign) }}">
-                    <img src="{{ asset('assets/figma/campaign-'.(($index % 2) + 1).'.jpeg') }}" alt="{{ $campaign->judul }}" loading="lazy">
+                    <img src="{{ $campaign->foto ? \Illuminate\Support\Facades\Storage::disk('public')->url($campaign->foto) : asset('assets/figma/campaign-'.(($index % 2) + 1).'.jpeg') }}" alt="{{ $campaign->judul }}" loading="lazy">
                     <span class="campaign-cat-badge">{{ $campaign->kategori ?? 'Kebaikan' }}</span>
                     <span class="campaign-days-badge">
                         <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
