@@ -9,6 +9,24 @@ Aplikasi Laravel untuk menghubungkan donatur dengan panti asuhan melalui kampany
 - MySQL 8+ (atau SQLite untuk pengembangan dan pengujian)
 - Node.js dan npm
 
+## Setup Windows (Laragon)
+
+Setelah clone atau download repo, buka PowerShell di folder project dan jalankan:
+
+```powershell
+.\setup.bat
+```
+
+Script ini memasang dependency Composer dan npm, membuat `.env` jika belum ada, membuat application key jika masih kosong, lalu membangun aset frontend. Setelah selesai, atur koneksi database di `.env`, buat database MySQL `rumah_peduli`, lalu jalankan:
+
+```powershell
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+Jika muncul error `vendor/autoload.php`, jalankan `composer install` dari folder project. Folder `vendor` memang tidak disimpan di Git; Composer membuatnya dari `composer.lock`.
+
 ## Menjalankan aplikasi
 
 1. Pasang dependensi PHP dan salin konfigurasi lokal:
