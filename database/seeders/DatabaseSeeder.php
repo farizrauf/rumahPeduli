@@ -11,6 +11,7 @@ use App\Models\Pengeluaran;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use LogicException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -23,9 +24,22 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Ibu Ratna', 'email' => 'ratna@harapanibu.test', 'role' => 'panti'],
             ['name' => 'Bapak Hasan', 'email' => 'hasan@cahayakasih.test', 'role' => 'panti'],
         ])->mapWithKeys(function (array $data) {
+            $passwordKey = $data['role'] === 'admin'
+                ? 'DEMO_ADMIN_PASSWORD'
+                : 'DEMO_USER_PASSWORD';
+            $password = env($passwordKey);
+
+            if (! is_string($password) || strlen($password) < 16) {
+                if (! app()->environment(['local', 'testing'])) {
+                    throw new LogicException($passwordKey . ' must be set to at least 16 characters.');
+                }
+
+                $password = 'password';
+            }
+
             $user = User::updateOrCreate(
                 ['email' => $data['email']],
-                $data + ['password' => Hash::make('password'), 'status' => 'aktif']
+                $data + ['password' => Hash::make($password), 'status' => 'aktif']
             );
 
             return [$data['email'] => $user];

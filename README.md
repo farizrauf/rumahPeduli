@@ -63,7 +63,9 @@ Untuk kerja frontend dengan hot reload, gunakan `npm run dev` di terminal terpis
 
 ## Akun demo
 
-Seeder menyediakan akun admin, donatur, dan pengelola panti. Kata sandi semua akun demo adalah `password`.
+Seeder menyediakan akun admin, donatur, dan pengelola panti. Di lingkungan lokal/testing, kata sandi semua akun demo adalah `password`.
+
+Untuk demo hosted, password admin dan akun non-admin harus diatur terpisah melalui secret `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_PASSWORD`. Keduanya wajib minimal 16 karakter. Jangan gunakan password lokal di hosting.
 
 | Peran | Email |
 |---|---|
@@ -73,7 +75,7 @@ Seeder menyediakan akun admin, donatur, dan pengelola panti. Kata sandi semua ak
 | Pengelola panti terverifikasi | `ratna@harapanibu.test` |
 | Pengelola panti menunggu verifikasi | `hasan@cahayakasih.test` |
 
-Gunakan akun demo hanya di lingkungan lokal. Jangan gunakan kata sandi tersebut di produksi.
+Gunakan akun demo hanya untuk pengujian. Jangan gunakan data demo atau password bersama untuk donasi sungguhan.
 
 ## Alur utama
 
@@ -82,6 +84,17 @@ Gunakan akun demo hanya di lingkungan lokal. Jangan gunakan kata sandi tersebut 
 - Pengelola mendaftarkan panti (status awal `pending`), mengelola profil, kebutuhan, kegiatan, kampanye, dan pengeluaran.
 - Admin memverifikasi panti, donasi, dan bukti pengeluaran; perubahan verifikasi dan status pengguna tercatat di audit aktivitas.
 - Laporan hanya menjumlahkan donasi dan pengeluaran yang sudah diverifikasi.
+
+## Demo gratis di Render
+
+Konfigurasi `render.yaml` menyiapkan Laravel di Render Free. Database PostgreSQL disediakan terpisah melalui Neon Free:
+
+1. Hubungkan repository GitHub ini ke Render dan buat Blueprint dari `render.yaml`.
+2. Buat project PostgreSQL di Neon, lalu isi secret `DATABASE_URL` di Render dengan connection string Neon yang memakai SSL (`sslmode=require`).
+3. Isi `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_PASSWORD` dengan password berbeda, masing-masing minimal 16 karakter. `APP_KEY` dibuat otomatis oleh Render.
+4. Deploy service. Migrasi dan data contoh dijalankan saat service mulai.
+
+Ini hanya untuk demo: Render Free dapat tidur setelah 15 menit tanpa trafik dan butuh waktu untuk aktif kembali. Filesystem service bersifat sementara, sehingga file unggahan dan data donasi barang berbasis JSON dapat hilang saat restart/deploy. Jangan mengumpulkan bukti transfer atau data donatur sungguhan. Neon Free memiliki batas pemakaian dan bukan pengganti backup produksi.
 
 ## Pengujian
 
