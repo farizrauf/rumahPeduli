@@ -1,2 +1,12 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin/
+Disallow: /login
+Disallow: /register
+Disallow: /password/reset
+Disallow: /storage/
+
+Sitemap: https://rumahpeduli.rf.gd/sitemap.xml
+
+# Crawl delay (opsional untuk shared hosting)
+Crawl-delay: 2
