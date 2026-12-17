@@ -1,105 +1,122 @@
-# Rumah Peduli
+# 🏠 Rumah Peduli
 
 Aplikasi Laravel untuk menghubungkan donatur dengan panti asuhan melalui kampanye, donasi, verifikasi, dan laporan penyaluran yang transparan.
 
-## Kebutuhan
+---
 
+## 🚀 Deploy Gratis Sekarang!
+
+**Lihat:** [`QUICK_START.md`](QUICK_START.md) untuk deploy dalam 15 menit!
+
+**Hosting gratis yang didukung:**
+- ✅ **InfinityFree** - Unlimited, subdomain gratis (RECOMMENDED)
+- ✅ **Railway.app** - Auto deploy dari GitHub
+- ✅ **000webhost** - 300MB storage gratis
+
+---
+
+## 📋 Fitur Utama
+
+- 🏢 **Direktori Panti Asuhan** - Daftar panti terverifikasi
+- 💰 **Kampanye Donasi** - Galang dana untuk kebutuhan panti
+- ✅ **Verifikasi Admin** - Transparansi panti dan donasi
+- 📊 **Laporan Transparan** - Tracking donasi dan pengeluaran
+- 👥 **Multi Role** - Admin, Donatur, Pengelola Panti
+
+---
+
+## 🛠️ Setup Lokal (Development)
+
+### Requirements
 - PHP 8.1+
 - Composer
-- MySQL 8+ (atau SQLite untuk pengembangan dan pengujian)
-- Node.js dan npm
+- MySQL
+- Node.js & npm
 
-## Setup Windows (Laragon)
+### Quick Setup
 
-Setelah clone atau download repo, buka PowerShell di folder project dan jalankan:
+```bash
+# Install dependencies
+composer install
+npm install
 
-```powershell
-.\setup.bat
-```
+# Setup environment
+cp .env.example .env
+php artisan key:generate
 
-Script ini memasang dependency Composer dan npm, membuat `.env` jika belum ada, membuat application key jika masih kosong, lalu membangun aset frontend. Setelah selesai, atur koneksi database di `.env`, buat database MySQL `rumah_peduli`, lalu jalankan:
-
-```powershell
+# Setup database
+# Buat database 'rumah_peduli' di MySQL
 php artisan migrate --seed
 php artisan storage:link
+
+# Build assets
+npm run build
+
+# Run aplikasi
 php artisan serve
 ```
 
-Jika muncul error `vendor/autoload.php`, jalankan `composer install` dari folder project. Folder `vendor` memang tidak disimpan di Git; Composer membuatnya dari `composer.lock`.
+Akses: http://localhost:8000
 
-## Menjalankan aplikasi
+---
 
-1. Pasang dependensi PHP dan salin konfigurasi lokal:
+## 👤 Akun Demo (Local Development)
 
-   ```sh
-   composer install
-   cp .env.example .env
-   php artisan key:generate
-   ```
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@rumahpeduli.test | password |
+| Donatur | budi@example.test | password |
+| Pengelola Panti | ratna@harapanibu.test | password |
 
-2. Buat database MySQL `rumah_peduli`, lalu atur `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
+---
 
-3. Buat tabel dan data contoh:
+## 📦 Deploy ke Production
 
-   ```sh
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
+### Persiapan:
 
-4. Pasang dependensi frontend dan buat aset:
+```bash
+# Jalankan script persiapan
+prepare-deploy.bat
+```
 
-   ```sh
-   npm install
-   npm run build
-   ```
+### Langkah Deploy:
 
-5. Jalankan server:
+1. Upload semua file ke hosting
+2. Import database: `rumahpeduli_production.sql`
+3. Edit `.env` di server (copy dari `.env.production.example`)
+4. Set permission `storage/` dan `bootstrap/cache/` ke 755
 
-   ```sh
-   php artisan serve
-   ```
+**Panduan lengkap:** Lihat [`DEPLOYMENT.md`](DEPLOYMENT.md)
 
-Untuk kerja frontend dengan hot reload, gunakan `npm run dev` di terminal terpisah.
+---
 
-## Akun demo
+## 🔧 Troubleshooting
 
-Seeder menyediakan akun admin, donatur, dan pengelola panti. Di lingkungan lokal/testing, kata sandi semua akun demo adalah `password`.
+**Error 500?**
+- Cek `.env` sudah benar
+- Pastikan `APP_KEY` sudah di-generate
+- Cek permission folder `storage/`
 
-Untuk demo hosted, password admin dan akun non-admin harus diatur terpisah melalui secret `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_PASSWORD`. Keduanya wajib minimal 16 karakter. Jangan gunakan password lokal di hosting.
+**Database error?**
+- Verifikasi kredensial di `.env`
+- Pastikan database sudah di-import
 
-| Peran | Email |
-|---|---|
-| Admin | `admin@rumahpeduli.test` |
-| Donatur | `budi@example.test` |
-| Donatur | `siti@example.test` |
-| Pengelola panti terverifikasi | `ratna@harapanibu.test` |
-| Pengelola panti menunggu verifikasi | `hasan@cahayakasih.test` |
+**Assets tidak muncul?**
+- Cek `APP_URL` di `.env`
+- Jalankan `npm run build`
 
-Gunakan akun demo hanya untuk pengujian. Jangan gunakan data demo atau password bersama untuk donasi sungguhan.
+---
 
-## Alur utama
+## 📄 License
 
-- Pengunjung dapat melihat direktori panti terverifikasi, kampanye aktif, dan laporan publik.
-- Donatur membuat akun, mengirim donasi beserta metode/bukti pembayaran, lalu memantau status verifikasi.
-- Pengelola mendaftarkan panti (status awal `pending`), mengelola profil, kebutuhan, kegiatan, kampanye, dan pengeluaran.
-- Admin memverifikasi panti, donasi, dan bukti pengeluaran; perubahan verifikasi dan status pengguna tercatat di audit aktivitas.
-- Laporan hanya menjumlahkan donasi dan pengeluaran yang sudah diverifikasi.
+MIT License
 
-## Demo gratis di Render
+---
 
-Konfigurasi `render.yaml` menyiapkan Laravel di Render Free. Database PostgreSQL disediakan terpisah melalui Neon Free:
+## 🤝 Contributing
 
-1. Hubungkan repository GitHub ini ke Render dan buat Blueprint dari `render.yaml`.
-2. Buat project PostgreSQL di Neon, lalu isi secret `DATABASE_URL` di Render dengan connection string Neon yang memakai SSL (`sslmode=require`).
-3. Isi `DEMO_ADMIN_PASSWORD` dan `DEMO_USER_PASSWORD` dengan password berbeda, masing-masing minimal 16 karakter. `APP_KEY` dibuat otomatis oleh Render.
-4. Deploy service. Migrasi dan data contoh dijalankan saat service mulai.
+Pull requests are welcome! Silakan buka issue untuk diskusi fitur baru.
 
-Ini hanya untuk demo: Render Free dapat tidur setelah 15 menit tanpa trafik dan butuh waktu untuk aktif kembali. Filesystem service bersifat sementara, sehingga file unggahan dan data donasi barang berbasis JSON dapat hilang saat restart/deploy. Jangan mengumpulkan bukti transfer atau data donatur sungguhan. Neon Free memiliki batas pemakaian dan bukan pengganti backup produksi.
+---
 
-## Pengujian
-
-```sh
-php artisan test
-php vendor/bin/pint --test
-npm run build
-``
+**Made with ❤️ for Indonesian Orphanages**

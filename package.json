@@ -2,11 +2,15 @@
     "private": true,
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "deploy": "node deploy-infinityfree.js",
+        "deploy:headless": "node deploy-infinityfree-headless.js"
     },
     "devDependencies": {
+        "@playwright/test": "^1.40.0",
         "axios": "^1.1.2",
         "laravel-vite-plugin": "^0.7.2",
+        "playwright": "^1.40.0",
         "vite": "^4.0.0"
     }
 }

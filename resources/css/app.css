@@ -566,6 +566,31 @@ img { max-width: 100%; display: block; }
   box-shadow: var(--shadow-sm);
   display: grid; grid-template-columns: 1fr; gap: 20px; align-items: center;
 }
+.need-support-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: stretch; }
+.need-support-layout.needs-only { grid-template-columns: 1fr; }
+.need-support-fund, .need-support-items { min-width: 0; padding: 26px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow-sm); }
+.need-support-fund { display: flex; flex-direction: column; align-self: center; }
+.need-support-progress-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.need-support-label { display: block; color: var(--muted); font-size: 13px; }
+.need-support-total { display: block; margin-top: 4px; color: var(--teal-dark); font: 700 30px/1.2 'Poppins', sans-serif; overflow-wrap: anywhere; }
+.need-support-percent { flex: 0 0 auto; padding: 7px 10px; border-radius: 8px; background: var(--mint-soft); color: var(--green-deep); font-size: 14px; font-weight: 700; }
+.need-support-fund .progress-bar { height: 10px; margin-bottom: 12px; }
+.need-support-target { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+.need-support-target strong { color: var(--teal-dark); }
+.need-support-fund .donation-donors { justify-content: flex-start; margin-top: 18px; }
+.need-support-fund .donation-still-needed { width: 100%; max-width: none; margin: 20px 0 0; padding: 14px 0 0; background: transparent; }
+.need-support-items { display: flex; flex-direction: column; }
+.need-support-items-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.need-support-items-heading .eyebrow { margin-bottom: 5px; }
+.need-support-items-heading h3 { margin: 0; color: var(--teal-dark); font-size: 20px; }
+.need-support-count { flex: 0 0 auto; color: var(--muted); font-size: 12px; }
+.need-support-items .needs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.need-support-items .need-card { padding: 16px; border-radius: 12px; }
+.need-support-items .need-card-icon { width: 36px; height: 36px; margin-bottom: 10px; }
+.need-support-items .need-card h4 { overflow-wrap: anywhere; }
+.need-support-items .needs-actions { margin: auto 0 0; padding-top: 18px; }
+.need-support-items .needs-actions .btn { width: 100%; }
+.need-support-empty { margin: 0; padding: 18px; border-radius: 10px; background: var(--mint-soft); color: var(--muted); font-size: 14px; }
 .donation-raised strong { font-size: 32px; font-family: 'Poppins', sans-serif; color: var(--teal-dark); display: block; margin: 8px 0 2px; }
 .donation-raised span { font-size: 13px; color: var(--muted); }
 .donation-donors { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--muted); }
@@ -2327,7 +2352,7 @@ body:has(.login-page) { height: 100vh; overflow: hidden; }
 .auth-photo-bg {
   position: absolute;
   inset: 0;
-  background-image: url('/RumahPeduli/public/assets/figma/panti-1.jpeg');
+  background-image: url('/assets/figma/panti-1.jpeg');
   background-size: cover;
   background-position: center top;
   transform: scale(1.03);
@@ -2582,6 +2607,8 @@ body:has(.login-page) { height: 100vh; overflow: hidden; }
   .stats-grid { grid-template-columns: 1fr 1fr 1fr; }
   .about-grid { grid-template-columns: 1fr; gap: 32px; }
   .donation-box { grid-template-columns: 1fr; }
+  .need-support-layout { grid-template-columns: 1fr; }
+  .need-support-fund { align-self: stretch; }
   .panti-detail-grid { grid-template-columns: 1fr; gap: 28px; }
   .activities-location-grid { grid-template-columns: 1fr; gap: 32px; }
   /* Auth — keep side by side down to 720px */
@@ -2626,6 +2653,9 @@ body:has(.login-page) { height: 100vh; overflow: hidden; }
 }
 @media (max-width: 480px) {
   .needs-grid { grid-template-columns: 1fr; }
+  .need-support-items .needs-grid { grid-template-columns: 1fr; }
+  .need-support-fund, .need-support-items { padding: 20px; }
+  .need-support-total { font-size: 26px; }
   .process-grid { grid-template-columns: 1fr; }
   .metrics-grid { grid-template-columns: 1fr; }
   .amount-chips { grid-template-columns: repeat(2, 1fr); }

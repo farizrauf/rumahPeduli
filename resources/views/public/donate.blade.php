@@ -7,7 +7,7 @@
 <section class="donation-page">
     <div class="container donate-layout">
         <div class="donate-summary">
-            <a class="back-link" href="{{ route('campaigns.show', $kampanye) }}">← Kembali ke kampanye</a>
+            <a class="back-link" href="{{ route('campaigns.show', $kampanye) }}"> Kembali ke kampanye</a>
             <span class="eyebrow">SATU KEBAIKAN HARI INI</span>
             <h1>{{ $kampanye->judul }}</h1>
             <p class="donate-location">{{ $kampanye->panti->nama }} · {{ $kampanye->panti->kota }}</p>

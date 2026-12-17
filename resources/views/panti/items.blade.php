@@ -381,6 +381,63 @@
 </div>
 
 <div class="pagination-wrap">{{ $items->links() }}</div>
+
+@if($type === 'kebutuhan')
+    <div class="section-heading table-heading">
+        <div>
+            <span class="eyebrow">PENERIMAAN BARANG</span>
+            <h2>Pengajuan donasi barang</h2>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Donatur</th>
+                    <th>Kebutuhan</th>
+                    <th>Jumlah</th>
+                    <th>Catatan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($goodsDonations as $donation)
+                    <tr>
+                        <td>
+                            <strong>{{ $donation['donatur'] }}</strong><br>
+                            <a href="tel:{{ $donation['telepon'] }}">{{ $donation['telepon'] }}</a>
+                        </td>
+                        <td>{{ $donation['nama_kebutuhan'] }}</td>
+                        <td>{{ $donation['jumlah'] }} unit</td>
+                        <td>{{ $donation['pesan'] ?: '—' }}</td>
+                        <td>
+                            <span class="status-badge status-{{ $donation['status'] === 'received' ? 'verified' : 'pending' }}">
+                                {{ $donation['status'] === 'received' ? 'Diterima' : 'Menunggu penerimaan' }}
+                            </span>
+                            @if($donation['received_at'])
+                                <small class="muted">{{ \Illuminate\Support\Carbon::parse($donation['received_at'])->format('d M Y H:i') }}</small>
+                            @endif
+                        </td>
+                        <td>
+                            @if($donation['status'] === 'pending')
+                                <form method="POST" action="{{ route('panti.goods-donations.verify', $donation['id']) }}">
+                                    @csrf
+                                    <button class="button button-primary button-small" type="submit">Verifikasi penerimaan</button>
+                                </form>
+                            @else
+                                <span class="muted">Terverifikasi</span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="empty-inline">Belum ada pengajuan donasi barang.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+@endif
 @endsection
 
 @push('scripts')

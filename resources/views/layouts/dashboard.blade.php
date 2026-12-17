@@ -58,10 +58,6 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 11 4-7"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 8.4A2 2 0 0 0 7.1 21h9.8a2 2 0 0 0 2-1.6l1.6-8.4"/><path d="M9 11v6"/><path d="M15 11v6"/></svg>
                 Kebutuhan
             </a>
-            <a href="{{ route('panti.goods-donations') }}" class="sidebar-nav-link {{ request()->routeIs('panti.goods-donations*') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/><path d="m8 16 2 2 4-4"/></svg>
-                Donasi Barang
-            </a>
             <a href="{{ route('panti.items', 'kegiatan') }}" class="sidebar-nav-link {{ request()->routeIs('panti.items') && request()->segment(3) === 'kegiatan' ? 'active' : '' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01"/></svg>
                 Kegiatan

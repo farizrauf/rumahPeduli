@@ -19,13 +19,9 @@ class PantiPortalController extends Controller
         return view('panti.dashboard', compact('panti'));
     }
 
-    public function goodsDonations(Request $request, GoodsDonationStore $donations)
+    public function goodsDonations()
     {
-        $panti = $request->user()->panti()->firstOrFail();
-        $items = $donations->forPanti($panti->id);
-        usort($items, fn (array $first, array $second) => strcmp($second['created_at'], $first['created_at']));
-
-        return view('panti.goods-donations', compact('items'));
+        return redirect()->route('panti.items', 'kebutuhan');
     }
 
     public function verifyGoodsDonation(Request $request, string $donation, GoodsDonationStore $donations)
@@ -39,7 +35,7 @@ class PantiPortalController extends Controller
         return back()->with('success', 'Penerimaan barang berhasil diverifikasi.');
     }
 
-    public function items(Request $request, string $type)
+    public function items(Request $request, string $type, GoodsDonationStore $donations)
     {
         $allowed = ['kebutuhan', 'kegiatan', 'kampanye', 'pengeluaran'];
 
@@ -48,9 +44,12 @@ class PantiPortalController extends Controller
         }
 
         $panti = $request->user()->panti()->firstOrFail();
+        $goodsDonations = [];
 
         if ($type === 'kebutuhan') {
             $items = $panti->needs()->latest()->paginate(12);
+            $goodsDonations = $donations->forPanti($panti->id);
+            usort($goodsDonations, fn (array $first, array $second) => strcmp($second['created_at'], $first['created_at']));
         } elseif ($type === 'kegiatan') {
             $items = $panti->activities()->latest()->paginate(12);
         } elseif ($type === 'kampanye') {
@@ -61,7 +60,7 @@ class PantiPortalController extends Controller
 
         $campaigns = $panti->campaigns()->get(['id', 'judul']);
 
-        return view('panti.items', compact('panti', 'type', 'items', 'campaigns'));
+        return view('panti.items', compact('panti', 'type', 'items', 'campaigns', 'goodsDonations'));
     }
 
     public function storeItem(Request $request, string $type, ?int $id = null)
